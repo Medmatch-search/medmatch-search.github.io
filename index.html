@@ -210,7 +210,7 @@ function render(text,from,to){
   $('out').innerHTML=`<div class="empty"><h3>No matches in ${esc(where)}</h3><p>We did not find a product with the same active ingredients for “${esc(text)}” from ${esc(NAME[from])}${same?' with the same strength':''}. Check the spelling, try the ingredient names instead of the brand, ${same?'turn off “Same strength only”, ':''}or pick another country.</p></div>`;
   return;
  }
- $('status').innerHTML=`<b>${rows.length}</b> matching product${rows.length>1?'s':''} in ${esc(where)} for <b>${groups.size}</b> version${groups.size>1?'s':''} of “${esc(text)}” sold in ${esc(NAME[from])}.`;
+ $('status').innerHTML=(data.length>=1000?'Showing the first 1,000 matches. Use a more specific name or strength to narrow it down. ':'')+`<b>${rows.length}</b> matching product${rows.length>1?'s':''} in ${esc(where)} for <b>${groups.size}</b> version${groups.size>1?'s':''} of “${esc(text)}” sold in ${esc(NAME[from])}.`;
  $('out').innerHTML=[...groups.values()].map((g,gi)=>{
   const ss=g.list.filter(x=>x.same_strength).length;
   return `<section class="grp"><div class="gh"><div><h3>${esc(g.r.home_product)}</h3><p>${esc(g.r.home_composition)} · ${esc(g.r.home_form)}</p></div><div class="count">${g.list.length} match${g.list.length>1?'es':''}${ss?` · ${ss} same strength`:''}</div></div>
