@@ -127,7 +127,7 @@ en:{free:'Free · no account needed',h1:'Find your medicine in another country',
  active:'Only products currently on the market',same:'Same strength only',try:'Try:',ex:(q,f,t)=>`${q}, ${f} to ${t}`,
  warn:'<b>This is not medical advice.</b> Products with the same active ingredients can still differ in strength, form, inactive ingredients and approved uses. Always check with a pharmacist or doctor before taking or switching a medicine.',
  how:[['1. Enter what you take','A brand name from your box, or the active ingredients. Several ingredients work too, for combination products.'],['2. Pick two countries','Where the medicine comes from, and where you need it now. Leave the second on “All other countries” to compare everywhere.'],['3. Compare the matches','Each match shows if its strength and form are the same as yours, so you can take the list to a pharmacist.']],
- srcH:'Where the data comes from',foot:'Ingredient matching is automatic and can make mistakes. Product lists can be out of date. This site is an independent project and is not affiliated with any of these agencies.',
+ srcH:'Where the data comes from',foot:'Ingredient matching is automatic and can make mistakes. Product lists can be out of date. This site is an independent project and is not affiliated with any of these agencies. Privacy: no cookies and no personal data. We only count the number of visits and searches per day.',
  C:{CA:'Canada',US:'United States',FR:'France',EU:'European Union (EU-wide approvals)',MA:'Morocco',DE:'Germany'},all:'All other countries',others:'other countries',
  ingredient:'ingredient',brandIn:c=>'brand in '+c,typeFirst:'Type a medicine name or its ingredients first.',searching:'Searching…',
  failed:'<b>The search did not work.</b> ',slow:'It took too long. Try again in a few seconds, or use a more specific name.',
@@ -148,7 +148,7 @@ fr:{free:'Gratuit · sans inscription',h1:'Trouvez votre médicament dans un aut
  active:'Seulement les produits actuellement commercialisés',same:'Même dosage seulement',try:'Exemples :',ex:(q,f,t)=>`${q}, ${f} vers ${t}`,
  warn:'<b>Ceci n’est pas un avis médical.</b> Des produits ayant les mêmes principes actifs peuvent différer par le dosage, la forme, les excipients et les indications autorisées. Demandez toujours conseil à un pharmacien ou à un médecin avant de prendre ou de changer de médicament.',
  how:[['1. Indiquez ce que vous prenez','Le nom de marque inscrit sur la boîte, ou les principes actifs. Plusieurs principes actifs fonctionnent aussi, pour les associations.'],['2. Choisissez deux pays','Le pays d’origine du médicament, et celui où vous en avez besoin. Laissez le second sur « Tous les autres pays » pour comparer partout.'],['3. Comparez les résultats','Chaque résultat indique si le dosage et la forme sont identiques aux vôtres, pour que vous puissiez montrer la liste à un pharmacien.']],
- srcH:'D’où viennent les données',foot:'La correspondance des principes actifs est automatique et peut comporter des erreurs. Les listes de produits peuvent ne pas être à jour. Ce site est un projet indépendant, sans lien avec ces organismes.',
+ srcH:'D’où viennent les données',foot:'La correspondance des principes actifs est automatique et peut comporter des erreurs. Les listes de produits peuvent ne pas être à jour. Ce site est un projet indépendant, sans lien avec ces organismes. Confidentialité : aucun cookie ni donnée personnelle. Nous comptons seulement le nombre de visites et de recherches par jour.',
  C:{CA:'Canada',US:'États-Unis',FR:'France',EU:'Union européenne (autorisations européennes)',MA:'Maroc',DE:'Allemagne'},all:'Tous les autres pays',others:'les autres pays',
  ingredient:'principe actif',brandIn:c=>'marque, '+c,typeFirst:'Tapez d’abord un nom de médicament ou ses principes actifs.',searching:'Recherche en cours…',
  failed:'<b>La recherche n’a pas fonctionné.</b> ',slow:'Elle a pris trop de temps. Réessayez dans quelques secondes, ou utilisez un nom plus précis.',
@@ -201,6 +201,9 @@ async function rpc(fn,body,signal){
  return r.json();
 }
 
+/* Anonymous daily counts: no cookies, no personal data */
+function track(ev){fetch(API+'track',{method:'POST',keepalive:true,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({event:ev,lang})}).catch(()=>{})}
+
 /* ---------- suggestions ---------- */
 let sugAC,sugT,sugItems=[],sugSel=-1;
 const q=$('q'),sug=$('sug');
@@ -247,7 +250,7 @@ async function run(){
  store.set('from',from);store.set('to',to||'');
  if(!text){$('status').textContent=L.typeFirst;return}
  const u=new URL(location.href);u.searchParams.set('q',text);u.searchParams.set('from',from);to?u.searchParams.set('to',to):u.searchParams.delete('to');history.replaceState(null,'',u);
- ac?.abort();ac=new AbortController();searched=true;
+ ac?.abort();ac=new AbortController();searched=true;track('search');
  $('status').innerHTML='<span class="spin"></span>'+esc(L.searching);$('out').innerHTML='';
  try{
   data=await rpc('find_equivalents',{q:text,from_country:from,to_country:to,active_only:$('active').checked},ac.signal);
@@ -289,6 +292,7 @@ $('same').addEventListener('change',()=>{if(searched&&data.length)render()});
 $('active').addEventListener('change',()=>{if(q.value.trim())run()});
 document.querySelectorAll('.ex button').forEach(b=>b.addEventListener('click',()=>{q.value=b.dataset.q;$('from').value=b.dataset.f;$('to').value=b.dataset.t2;run()}));
 applyLang();
+track('view');
 if(params.get('q')){q.value=params.get('q');if(CODES.includes(params.get('from')))$('from').value=params.get('from');$('to').value=CODES.includes(params.get('to'))?params.get('to'):'';run()}
 }
 </script>
