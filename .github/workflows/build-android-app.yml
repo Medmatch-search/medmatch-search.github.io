@@ -2,8 +2,10 @@
 # Download link for the newest version:
 #   https://github.com/Medmatch-search/medmatch-search.github.io/releases/latest/download/MedMatch.apk
 #
-# Needs one repository secret, ANDROID_KEYSTORE_PASSWORD, which unlocks android/keystore/release.jks.enc.
-# Every version must be signed with this same key, or phones will refuse to update the app.
+# Needs one repository secret, ANDROID_KEYSTORE_PASSWORD (any long password, chosen by the owner).
+# On the first run the workflow creates the app's signing key, encrypts it with that password and saves it
+# as android/keystore/release.jks.enc. Every later version is signed with this same key, or phones will
+# refuse to update the app, so the password must never change or be lost.
 name: Build Android app
 on:
   push:
@@ -39,6 +41,21 @@ jobs:
           if [ -z "$PW" ]; then
             echo "::error::The secret ANDROID_KEYSTORE_PASSWORD is missing. Add it in Settings > Secrets and variables > Actions."
             exit 1
+          fi
+          if [ ! -f android/keystore/release.jks.enc ]; then
+            echo "First run: creating the app's signing key"
+            mkdir -p android/keystore
+            keytool -genkeypair -keystore "$RUNNER_TEMP/new.jks" -storetype PKCS12 -alias medmatch \
+              -keyalg RSA -keysize 4096 -validity 12000 -dname "CN=MedMatch, O=MedMatch" \
+              -storepass:env PW -keypass:env PW
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in "$RUNNER_TEMP/new.jks" \
+              -out android/keystore/release.jks.enc -pass env:PW
+            rm -f "$RUNNER_TEMP/new.jks"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add android/keystore/release.jks.enc
+            git commit -m "Save the Android app signing key (encrypted)"
+            git push
           fi
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in android/keystore/release.jks.enc \
             -out "$RUNNER_TEMP/release.jks" -pass env:PW
