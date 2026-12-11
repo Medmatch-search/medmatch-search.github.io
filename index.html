@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MedMatch: find your medicine in another country</title>
-<meta name="description" content="Search a medicine by brand name or active ingredients (one or several) and see the equivalent products sold in Canada, the United States, France, Germany, the European Union and Morocco.">
+<meta name="description" content="Search a medicine by brand name or active ingredients (one or several) and see the equivalent products sold in Canada, the United States, France, the European Union and Morocco.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -110,7 +110,7 @@ footer p{opacity:.85;max-width:80ch}
  <div class="wrap">
   <h2>Where the data comes from</h2>
   <ul id="src"></ul>
-  <p style="margin-top:18px">Ingredient matching is automatic and can make mistakes. Product lists can be out of date. Germany only shows medicines approved for the whole European Union. This site is an independent project and is not affiliated with any of these agencies.</p>
+  <p style="margin-top:18px">Ingredient matching is automatic and can make mistakes. Product lists can be out of date. This site is an independent project and is not affiliated with any of these agencies.</p>
  </div>
 </footer>
 <script>
@@ -118,12 +118,12 @@ footer p{opacity:.85;max-width:80ch}
 const API='https://yswjvmkgzhafrxjyrvfk.supabase.co/rest/v1/rpc/';
 const KEY='sb_publishable_VzgjtuNc-XyE0iron6efGg_0ewzc4pA';
 const SHOW_MOROCCO=true;
-const C=[['CA','Canada'],['US','United States'],['FR','France'],['DE','Germany'],['EU','European Union (EU-wide approvals)'],['MA','Morocco']].filter(c=>SHOW_MOROCCO||c[0]!=='MA');
+const C=[['CA','Canada'],['US','United States'],['FR','France'],['EU','European Union (EU-wide approvals)'],['MA','Morocco']].filter(c=>SHOW_MOROCCO||c[0]!=='MA');
 const NAME=Object.fromEntries(C.concat([['MA','Morocco']]));
 const SOURCES=[
  ['Canada','Health Canada Drug Product Database','https://health-products.canada.ca/dpd-bdpp/','Contains information licensed under the Open Government Licence – Canada. Data as of 11 Dec 2026.'],
  ['United States','openFDA NDC Directory (U.S. Food and Drug Administration)','https://open.fda.gov/apis/drug/ndc/','Public domain (CC0). openFDA data is not validated by the FDA; do not rely on it for medical decisions. This site is not endorsed by the FDA. Data as of 9 Dec 2026.'],
- ['European Union','European Medicines Agency, medicines data','https://www.ema.europa.eu/en/medicines/download-medicine-data','Source: European Medicines Agency. Centrally authorised medicines only; these apply in every EU country, including France and Germany. Data as of 11 Dec 2026.'],
+ ['European Union','European Medicines Agency, medicines data','https://www.ema.europa.eu/en/medicines/download-medicine-data','Source: European Medicines Agency. Centrally authorised medicines only; these apply in every EU country, including France. Data as of 11 Dec 2026.'],
  ['France','Base de données publique des médicaments (ANSM, HAS, CNAM)','https://base-donnees-publique.medicaments.gouv.fr/telechargement','Licence Ouverte / Open Licence. Source : base-donnees-publique.medicaments.gouv.fr, mise à jour du 30/11/2026. Data shown without modification; product form groups and ingredient links were added by this site.']
 ].concat(SHOW_MOROCCO?[['Morocco','AMMPS, Liste marocaine des médicaments','https://www.ammps.gov.ma/basesdedonnes/liste_marocaine_des_medicaments','Source: Agence Marocaine du Médicament et des Produits de Santé (AMMPS), © AMMPS. Data as of 11 Dec 2026.']]:[]);
 const $=id=>document.getElementById(id);
@@ -165,7 +165,7 @@ q.addEventListener('input',()=>{
     head?Promise.resolve([]):rpc('search_products',{q:tail.trim(),max_results:40},sugAC.signal)]);
    const seen=new Set();
    const ings=ing.slice(0,6).map(i=>({label:i.name,kind:'ingredient',value:head+i.name}));
-   const brands=prod.filter(p=>p.country===from||(p.country==='EU'&&(from==='FR'||from==='DE'))).filter(p=>{const k=(p.brand_name||'').toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,6).map(p=>({label:p.brand_name,kind:'brand in '+(NAME[p.country]||p.country),value:p.brand_name}));
+   const brands=prod.filter(p=>p.country===from||(p.country==='EU'&&from==='FR')).filter(p=>{const k=(p.brand_name||'').toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,6).map(p=>({label:p.brand_name,kind:'brand in '+(NAME[p.country]||p.country),value:p.brand_name}));
    sugItems=brands.concat(ings);sugSel=-1;showSug();
   }catch(e){if(e.name!=='AbortError')hideSug()}
  },220);
@@ -192,7 +192,7 @@ async function run(){
  $('status').innerHTML='<span class="spin"></span>Searching…';$('out').innerHTML='';
  try{
   data=await rpc('find_equivalents',{q:text,from_country:from,to_country:to,active_only:$('active').checked},ac.signal);
-  if(!SHOW_MOROCCO)data=data.filter(r=>r.country!=='MA');
+  data=data.filter(r=>r.country!=='DE'&&(SHOW_MOROCCO||r.country!=='MA'));
   render(text,from,to);
  }catch(e){
   if(e.name==='AbortError')return;
