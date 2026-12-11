@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MedMatch</string>
+    <string name="offline_title">Pas de connexion Internet</string>
+    <string name="offline_text">MedMatch a besoin d’Internet pour rechercher des médicaments. Vérifiez votre connexion et réessayez.</string>
+    <string name="retry">Réessayer</string>
+</resources>

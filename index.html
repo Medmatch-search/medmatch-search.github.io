@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MedMatch: find your medicine in another country</title>
 <meta name="description" content="Recherchez un médicament par marque ou principes actifs et trouvez ses équivalents au Canada, aux États-Unis, en France, dans l’Union européenne et au Maroc. Search a medicine by brand name or active ingredients (one or several) and see the equivalent products sold in Canada, the United States, France, the European Union and Morocco.">
+<meta name="theme-color" content="#00463c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="MedMatch">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -25,6 +30,7 @@ header{background:var(--hero);color:var(--heroink);padding:28px 0 40px}
 .lang{display:flex;border:1px solid rgba(255,255,255,.4);border-radius:10px;overflow:hidden}
 .lang button{background:transparent;color:#fff;border-radius:0;padding:0 14px;min-height:40px;font-size:14px}
 .lang button[aria-pressed=true]{background:var(--lime);color:#00332b}
+.apptop{font-size:14px;color:var(--lime);font-weight:600}
 .logo{display:flex;align-items:center;gap:10px;font-family:"Inter Tight";font-size:20px}
 .logo svg{flex:none}
 h1{font-size:clamp(32px,5vw,50px);max-width:16ch}
@@ -83,7 +89,7 @@ footer p{opacity:.85;max-width:80ch}
 <header>
  <div class="wrap">
   <div class="top"><div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="9" width="26" height="12" rx="6" fill="#e6f5c8"/><rect x="15" y="9" width="13" height="12" rx="6" fill="#ff6f59"/><rect x="15" y="9" width="6" height="12" fill="#ff6f59"/></svg>MedMatch</div>
-   <div class="langs"><small data-t="free"></small><div class="lang" role="group" aria-label="Language / Langue"><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="fr" lang="fr">Français</button></div></div></div>
+   <div class="langs"><a class="apptop" hidden href="https://github.com/Medmatch-search/medmatch-search.github.io/releases/latest/download/MedMatch.apk" data-t="apkShort"></a><small data-t="free"></small><div class="lang" role="group" aria-label="Language / Langue"><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="fr" lang="fr">Français</button></div></div></div>
   <h1 data-t="h1"></h1>
   <p class="lead" data-t="lead"></p>
   <form id="f" autocomplete="off">
@@ -110,6 +116,7 @@ footer p{opacity:.85;max-width:80ch}
  <div class="wrap">
   <h2 data-t="srcH"></h2>
   <ul id="src"></ul>
+  <p class="getapp" hidden><a href="https://github.com/Medmatch-search/medmatch-search.github.io/releases/latest/download/MedMatch.apk" data-t="apk"></a> <span data-t="apkHow"></span></p>
   <p style="margin-top:18px" data-t="foot"></p>
  </div>
 </footer>
@@ -121,7 +128,7 @@ const SHOW_MOROCCO=true;
 const CODES=['CA','US','FR','EU','MA'].filter(c=>SHOW_MOROCCO||c!=='MA');
 /* All interface text, English and French. Values are our own text, never data from the database. */
 const T={
-en:{free:'Free · no account needed',h1:'Find your medicine in another country',
+en:{free:'Free · no account needed',apk:'Get the Android app (free)',apkShort:'Android app',apkHow:'Download MedMatch.apk on your Android phone, open it and tap Install. If asked, allow installs from your browser.',h1:'Find your medicine in another country',
  lead:'Type a brand name or its active ingredients. For combinations, separate them with a plus sign, like <b>amoxicillin + clavulanic acid</b>. We list the products with the same ingredients sold in the country you choose.',
  lq:'Medicine or ingredients',ph:'Tylenol, or ibuprofen, or amoxicillin + clavulanic acid',lfrom:'Where you got it',lto:'Country you need it in',search:'Search',
  active:'Only products currently on the market',same:'Same strength only',try:'Try:',ex:(q,f,t)=>`${q}, ${f} to ${t}`,
@@ -142,7 +149,7 @@ en:{free:'Free · no account needed',h1:'Find your medicine in another country',
   EU:['European Union','European Medicines Agency, medicines data','Source: European Medicines Agency. Centrally authorised medicines only; these apply in every EU country, including France. Data as of 11 Dec 2026.'],
   FR:['France','Base de données publique des médicaments (ANSM, HAS, CNAM)','Licence Ouverte / Open Licence. Source : base-donnees-publique.medicaments.gouv.fr, mise à jour du 30/11/2026. Data shown without modification; product form groups and ingredient links were added by this site.'],
   MA:['Morocco','AMMPS, Liste marocaine des médicaments','Source: Agence Marocaine du Médicament et des Produits de Santé (AMMPS), © AMMPS. Data as of 11 Dec 2026.']}},
-fr:{free:'Gratuit · sans inscription',h1:'Trouvez votre médicament dans un autre pays',
+fr:{free:'Gratuit · sans inscription',apk:'Télécharger l’application Android (gratuite)',apkShort:'Appli Android',apkHow:'Téléchargez MedMatch.apk sur votre téléphone Android, ouvrez-le et appuyez sur Installer. Si on vous le demande, autorisez l’installation depuis votre navigateur.',h1:'Trouvez votre médicament dans un autre pays',
  lead:'Tapez un nom de marque ou ses principes actifs. Pour une association, séparez-les par un signe plus, par exemple <b>amoxicilline + acide clavulanique</b>. Nous listons les produits ayant les mêmes principes actifs vendus dans le pays choisi.',
  lq:'Médicament ou principes actifs',ph:'Doliprane, ou ibuprofène, ou amoxicilline + acide clavulanique',lfrom:'Où vous l’avez obtenu',lto:'Pays où vous en avez besoin',search:'Rechercher',
  active:'Seulement les produits actuellement commercialisés',same:'Même dosage seulement',try:'Exemples :',ex:(q,f,t)=>`${q}, ${f} vers ${t}`,
@@ -291,6 +298,10 @@ document.querySelectorAll('.ex button').forEach(b=>b.addEventListener('click',()
 applyLang();
 if(params.get('q')){q.value=params.get('q');if(CODES.includes(params.get('from')))$('from').value=params.get('from');$('to').value=CODES.includes(params.get('to'))?params.get('to'):'';run()}
 }
+// Android app link (hidden inside the app itself) and offline/installable support
+{const inApp=/MedMatchApp/.test(navigator.userAgent);
+ if(!inApp){document.querySelector('.getapp').hidden=false;if(/Android/i.test(navigator.userAgent))document.querySelector('.apptop').hidden=false}
+ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>
 </body>
 </html>
