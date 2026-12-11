@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MedMatch: find your medicine in another country</title>
+<meta name="description" content="Search a medicine by brand name or active ingredients (one or several) and see the equivalent products sold in Canada, the United States, France, Germany and the European Union.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1416);--ink:light-dark(#14201f,#e9efee);--mute:light-dark(#56635f,#9fb0ab);
+--hero:#00463c;--heroink:#ffffff;--lime:#e6f5c8;--coral:#ff6f59;
+--line:light-dark(#dfe5e3,#26302f);--card:light-dark(#f5f8f7,#161d1f);--chip:light-dark(#e6f5c8,#203a2c);--chipink:light-dark(#14341f,#d9f2c3)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--hero);color:var(--heroink);padding:28px 0 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:34px;font-weight:600}
+.top small{font-weight:400;opacity:.8}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Inter Tight";font-size:20px}
+h1{font-size:clamp(32px,5vw,50px);max-width:16ch}
+.lead{font-size:17px;max-width:60ch;opacity:.9;margin:14px 0 26px}
+form{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;background:rgba(255,255,255,.08);padding:14px;border-radius:14px}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:5px;opacity:.9}
+input[type=text],select{width:100%;height:48px;border-radius:10px;border:0;padding:0 14px;font:16px Inter,sans-serif;background:#fff;color:#14201f}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+button{font:600 16px Inter,sans-serif;cursor:pointer;border-radius:10px;border:0}
+.go{height:48px;padding:0 24px;background:var(--lime);color:#00332b}
+.go:hover{background:#fff}
+.field{position:relative}
+.opts{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:12px;font-size:14px}
+.opts input{width:18px;height:18px;vertical-align:-3px;margin-right:6px;accent-color:var(--lime)}
+.ex{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;font-size:14px;align-items:center}
+.ex button{background:transparent;color:var(--heroink);border:1px solid rgba(255,255,255,.4);padding:6px 12px;font-size:14px;font-weight:500;min-height:36px}
+.ex button:hover{background:rgba(255,255,255,.12)}
+#sug{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;color:#14201f;border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.25);z-index:5;max-height:340px;overflow:auto;display:none}
+#sug div{padding:10px 14px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+#sug div[aria-selected=true],#sug div:hover{background:#e6f5c8}
+#sug span{color:#56635f;font-size:13px;white-space:nowrap}
+main{padding:28px 0 50px;min-height:40vh}
+#status{color:var(--mute);margin-bottom:18px}
+#status b{color:var(--ink)}
+.grp{border:1px solid var(--line);border-radius:14px;margin-bottom:18px;overflow:hidden}
+.gh{background:var(--card);padding:16px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px}
+.gh h3{font-size:20px}
+.gh p{margin:2px 0 0;color:var(--mute)}
+.count{font-weight:600;align-self:center}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 18px;border-top:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td small{color:var(--mute)}
+.b{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;margin:2px 4px 0 0;background:var(--chip);color:var(--chipink);white-space:nowrap}
+.b.no{background:transparent;border:1px solid var(--line);color:var(--mute)}
+.b.off{background:var(--coral);color:#3a0d05}
+.more{margin:10px 18px 14px;background:transparent;border:1px solid var(--line);color:var(--ink);padding:8px 14px;min-height:40px}
+.empty{background:var(--card);border-radius:14px;padding:24px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;margin:10px 0 0}
+.how h3{font-size:18px;margin-bottom:4px}
+.how p{margin:0;color:var(--mute)}
+.warn{border-left:4px solid var(--coral);background:var(--card);padding:14px 18px;border-radius:0 10px 10px 0;margin:0 0 24px}
+footer{background:var(--hero);color:var(--heroink);padding:34px 0 40px;font-size:14px}
+footer h2{font-size:22px;margin-bottom:12px}
+footer ul{padding:0;margin:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+footer li{background:rgba(255,255,255,.07);padding:14px;border-radius:10px}
+footer p{opacity:.85;max-width:80ch}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:s 0.8s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes s{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+@media(max-width:820px){form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.field.q{grid-column:1/-1}.go{grid-column:1/-1}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td:first-child{padding-inline-start:16px}.stack td:first-child::before{display:none}.stack td{display:flow-root;border:0;padding:3px 16px;padding-inline-start:calc(16px + 7em);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top"><div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="9" width="26" height="12" rx="6" fill="#e6f5c8"/><rect x="15" y="9" width="13" height="12" rx="6" fill="#ff6f59"/><rect x="15" y="9" width="6" height="12" fill="#ff6f59"/></svg>MedMatch</div><small>Free · no account needed</small></div>
+  <h1>Find your medicine in another country</h1>
+  <p class="lead">Type a brand name or its active ingredients. For combinations, separate them with a plus sign, like <b>amoxicillin + clavulanic acid</b>. We list the products with the same ingredients sold in the country you choose.</p>
+  <form id="f" autocomplete="off">
+   <div class="field q"><label for="q">Medicine or ingredients</label>
+    <input type="text" id="q" name="q" placeholder="Tylenol, or ibuprofen, or amoxicillin + clavulanic acid" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list">
+    <div id="sug" role="listbox"></div></div>
+   <div class="field"><label for="from">Where you got it</label><select id="from"></select></div>
+   <div class="field"><label for="to">Country you need it in</label><select id="to"></select></div>
+   <button class="go" type="submit">Search</button>
+  </form>
+  <div class="opts">
+   <label style="display:inline;font-weight:500;margin:0"><input type="checkbox" id="active" checked>Only products currently on the market</label>
+   <label style="display:inline;font-weight:500;margin:0"><input type="checkbox" id="same">Same strength only</label>
+  </div>
+  <div class="ex">Try: <button type="button" data-q="Tylenol" data-f="US" data-t="FR">Tylenol, US to France</button><button type="button" data-q="Augmentin" data-f="FR" data-t="CA">Augmentin, France to Canada</button><button type="button" data-q="metformin + sitagliptin" data-f="CA" data-t="US">metformin + sitagliptin, Canada to US</button></div>
+ </div>
+</header>
+<main class="wrap">
+ <div class="warn"><b>This is not medical advice.</b> Products with the same active ingredients can still differ in strength, form, inactive ingredients and approved uses. Always check with a pharmacist or doctor before taking or switching a medicine.</div>
+ <div id="status"></div>
+ <div id="out">
+  <div class="how">
+   <div><h3>1. Enter what you take</h3><p>A brand name from your box, or the active ingredients. Several ingredients work too, for combination products.</p></div>
+   <div><h3>2. Pick two countries</h3><p>Where the medicine comes from, and where you need it now. Leave the second on "All countries" to compare everywhere.</p></div>
+   <div><h3>3. Compare the matches</h3><p>Each match shows if its strength and form are the same as yours, so you can take the list to a pharmacist.</p></div>
+  </div>
+ </div>
+</main>
+<footer>
+ <div class="wrap">
+  <h2>Where the data comes from</h2>
+  <ul id="src"></ul>
+  <p style="margin-top:18px">Ingredient matching is automatic and can make mistakes. Product lists can be out of date. Germany only shows medicines approved for the whole European Union. This site is an independent project and is not affiliated with any of these agencies.</p>
+ </div>
+</footer>
+<script>
+{
+const API='https://yswjvmkgzhafrxjyrvfk.supabase.co/rest/v1/rpc/';
+const KEY='sb_publishable_VzgjtuNc-XyE0iron6efGg_0ewzc4pA';
+const SHOW_MOROCCO=false; // Morocco data stays hidden until AMMPS gives permission
+const C=[['CA','Canada'],['US','United States'],['FR','France'],['DE','Germany'],['EU','European Union (EU-wide approvals)'],['MA','Morocco']].filter(c=>SHOW_MOROCCO||c[0]!=='MA');
+const NAME=Object.fromEntries(C.concat([['MA','Morocco']]));
+const SOURCES=[
+ ['Canada','Health Canada Drug Product Database','https://health-products.canada.ca/dpd-bdpp/','Contains information licensed under the Open Government Licence – Canada. Data as of 11 Dec 2026.'],
+ ['United States','openFDA NDC Directory (U.S. Food and Drug Administration)','https://open.fda.gov/apis/drug/ndc/','Public domain (CC0). openFDA data is not validated by the FDA; do not rely on it for medical decisions. This site is not endorsed by the FDA. Data as of 9 Dec 2026.'],
+ ['European Union','European Medicines Agency, medicines data','https://www.ema.europa.eu/en/medicines/download-medicine-data','Source: European Medicines Agency. Centrally authorised medicines only; these apply in every EU country, including France and Germany. Data as of 11 Dec 2026.'],
+ ['France','Base de données publique des médicaments (ANSM, HAS, CNAM)','https://base-donnees-publique.medicaments.gouv.fr/telechargement','Licence Ouverte / Open Licence. Source : base-donnees-publique.medicaments.gouv.fr, mise à jour du 30/11/2026. Data shown without modification; product form groups and ingredient links were added by this site.']
+].concat(SHOW_MOROCCO?[['Morocco','AMMPS, Liste marocaine des médicaments','https://www.ammps.gov.ma/basesdedonnes/liste_marocaine_des_medicaments','Used with permission of AMMPS. Data as of 11 Dec 2026.']]:[]);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+$('src').innerHTML=SOURCES.map(s=>`<li><b>${esc(s[0])}</b><br><a href="${esc(s[2])}" rel="noopener">${esc(s[1])}</a><br><span style="opacity:.85">${esc(s[3])}</span></li>`).join('');
+$('from').innerHTML=C.map(c=>`<option value="${c[0]}">${esc(c[1])}</option>`).join('');
+$('to').innerHTML='<option value="">All other countries</option>'+C.map(c=>`<option value="${c[0]}">${esc(c[1])}</option>`).join('');
+$('from').value=store.get('from')||'CA';
+$('to').value=store.get('to')??'';
+
+async function rpc(fn,body,signal){
+ const r=await fetch(API+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body),signal});
+ if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){}throw new Error(m||('HTTP '+r.status))}
+ return r.json();
+}
+
+/* ---------- suggestions ---------- */
+let sugAC,sugT,sugItems=[],sugSel=-1;
+const q=$('q'),sug=$('sug');
+function lastPart(v){const m=v.match(/^(.*(?:\+|,|;|&|\s(?:and|with)\s))\s*(.*)$/i);return m?{head:m[1].replace(/\s*$/,'')+' ',tail:m[2]}:{head:'',tail:v}}
+function hideSug(){sug.style.display='none';q.setAttribute('aria-expanded','false');sugSel=-1}
+function showSug(){
+ if(!sugItems.length)return hideSug();
+ sug.innerHTML=sugItems.map((s,i)=>`<div role="option" id="s${i}" aria-selected="${i===sugSel}" data-i="${i}">${esc(s.label)}<span>${esc(s.kind)}</span></div>`).join('');
+ sug.style.display='block';q.setAttribute('aria-expanded','true');
+}
+q.addEventListener('input',()=>{
+ clearTimeout(sugT);
+ const {head,tail}=lastPart(q.value);
+ if(tail.trim().length<3)return hideSug();
+ sugT=setTimeout(async()=>{
+  sugAC?.abort();sugAC=new AbortController();
+  try{
+   const from=$('from').value;
+   const [ing,prod]=await Promise.all([
+    rpc('search_ingredients',{q:tail.trim()},sugAC.signal),
+    head?Promise.resolve([]):rpc('search_products',{q:tail.trim(),max_results:40},sugAC.signal)]);
+   const seen=new Set();
+   const ings=ing.slice(0,6).map(i=>({label:i.name,kind:'ingredient',value:head+i.name}));
+   const brands=prod.filter(p=>p.country===from||(p.country==='EU'&&(from==='FR'||from==='DE'))).filter(p=>{const k=(p.brand_name||'').toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,6).map(p=>({label:p.brand_name,kind:'brand in '+(NAME[p.country]||p.country),value:p.brand_name}));
+   sugItems=brands.concat(ings);sugSel=-1;showSug();
+  }catch(e){if(e.name!=='AbortError')hideSug()}
+ },220);
+});
+function pick(i){const s=sugItems[i];if(!s)return;q.value=s.value;hideSug();if(s.kind==='ingredient'){q.value+=' ';q.focus()}else run()}
+sug.addEventListener('mousedown',e=>{const d=e.target.closest('[data-i]');if(d){e.preventDefault();pick(+d.dataset.i)}});
+q.addEventListener('keydown',e=>{
+ if(sug.style.display!=='block')return;
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sugSel=(sugSel+(e.key==='ArrowDown'?1:-1)+sugItems.length)%sugItems.length;showSug();q.setAttribute('aria-activedescendant','s'+sugSel)}
+ else if(e.key==='Enter'&&sugSel>=0){e.preventDefault();pick(sugSel)}
+ else if(e.key==='Escape')hideSug();
+});
+q.addEventListener('blur',()=>setTimeout(hideSug,150));
+
+/* ---------- search ---------- */
+let data=[],ac;
+async function run(){
+ hideSug();
+ const text=q.value.trim(),from=$('from').value,to=$('to').value||null;
+ store.set('from',from);store.set('to',to||'');
+ if(!text){$('status').textContent='Type a medicine name or its ingredients first.';return}
+ const u=new URL(location.href);u.searchParams.set('q',text);u.searchParams.set('from',from);to?u.searchParams.set('to',to):u.searchParams.delete('to');history.replaceState(null,'',u);
+ ac?.abort();ac=new AbortController();
+ $('status').innerHTML='<span class="spin"></span>Searching…';$('out').innerHTML='';
+ try{
+  data=await rpc('find_equivalents',{q:text,from_country:from,to_country:to,active_only:$('active').checked},ac.signal);
+  if(!SHOW_MOROCCO)data=data.filter(r=>r.country!=='MA');
+  render(text,from,to);
+ }catch(e){
+  if(e.name==='AbortError')return;
+  $('status').innerHTML='<b>The search did not work.</b> '+esc(/timeout/i.test(e.message)?'It took too long. Try again in a few seconds, or use a more specific name.':e.message);
+ }
+}
+function render(text,from,to){
+ const same=$('same').checked;
+ const rows=same?data.filter(r=>r.same_strength):data;
+ const groups=new Map();
+ for(const r of rows){const k=r.home_product+'|'+r.home_composition+'|'+r.home_form;if(!groups.has(k))groups.set(k,{r,list:[]});groups.get(k).list.push(r)}
+ const where=to?NAME[to]:'other countries';
+ if(!groups.size){
+  $('status').textContent='';
+  $('out').innerHTML=`<div class="empty"><h3>No matches in ${esc(where)}</h3><p>We did not find a product with the same active ingredients for “${esc(text)}” from ${esc(NAME[from])}${same?' with the same strength':''}. Check the spelling, try the ingredient names instead of the brand, ${same?'turn off “Same strength only”, ':''}or pick another country.</p></div>`;
+  return;
+ }
+ $('status').innerHTML=`<b>${rows.length}</b> matching product${rows.length>1?'s':''} in ${esc(where)} for <b>${groups.size}</b> version${groups.size>1?'s':''} of “${esc(text)}” sold in ${esc(NAME[from])}.`;
+ $('out').innerHTML=[...groups.values()].map((g,gi)=>{
+  const ss=g.list.filter(x=>x.same_strength).length;
+  return `<section class="grp"><div class="gh"><div><h3>${esc(g.r.home_product)}</h3><p>${esc(g.r.home_composition)} · ${esc(g.r.home_form)}</p></div><div class="count">${g.list.length} match${g.list.length>1?'es':''}${ss?` · ${ss} same strength`:''}</div></div>
+  <table class="stack"><thead><tr><th>Product</th>${to?'':'<th>Country</th>'}<th>Ingredients and strength</th><th>Form</th><th>How close</th></tr></thead><tbody id="g${gi}">${rowsHtml(g.list.slice(0,8),to)}</tbody></table>
+  ${g.list.length>8?`<button class="more" data-g="${gi}">Show all ${g.list.length}</button>`:''}</section>`;
+ }).join('');
+ window._groups=[...groups.values()];
+}
+function rowsHtml(list,to){
+ return list.map(r=>`<tr><td data-l="Product"><b>${esc(r.brand_name)}</b><br><small>${esc(r.company)}</small></td>${to?'':`<td data-l="Country">${esc(NAME[r.country]||r.country)}</td>`}<td data-l="Strength">${esc(r.composition)}</td><td data-l="Form">${esc(r.dosage_form)}</td><td data-l="How close">${r.same_strength?'<span class="b">Same strength</span>':'<span class="b no">Different strength</span>'}${r.same_form?'<span class="b">Same form</span>':'<span class="b no">Different form</span>'}${r.is_active?'':'<span class="b off">Not marketed</span>'}${r.applies_via==='EU'?'<span class="b no">EU-wide approval</span>':''}</td></tr>`).join('');
+}
+$('out').addEventListener('click',e=>{const b=e.target.closest('.more');if(!b)return;const g=window._groups[+b.dataset.g];$('g'+b.dataset.g).innerHTML=rowsHtml(g.list,$('to').value||null);b.remove()});
+$('f').addEventListener('submit',e=>{e.preventDefault();run()});
+$('same').addEventListener('change',()=>{if(data.length)render(q.value.trim(),$('from').value,$('to').value||null)});
+$('active').addEventListener('change',()=>{if(q.value.trim())run()});
+document.querySelectorAll('.ex button').forEach(b=>b.addEventListener('click',()=>{q.value=b.dataset.q;$('from').value=b.dataset.f;$('to').value=b.dataset.t;run()}));
+const p=new URLSearchParams(location.search);
+if(p.get('q')){q.value=p.get('q');if(NAME[p.get('from')])$('from').value=p.get('from');$('to').value=NAME[p.get('to')]?p.get('to'):'';run()}
+}
+</script>
+</body>
+</html>
